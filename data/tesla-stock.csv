@@ -1,0 +1,11 @@
+ticker,name,last,change_pct
+TSLA,Tesla,356.4,1.2
+RIVN,Rivian,13.8,0.4
+LCID,Lucid,3.1,-0.8
+NIO,NIO,5.9,0.6
+XPEV,XPeng,14.7,1.1
+LI,Li Auto,28.4,0.9
+GM,General Motors,52.6,-0.3
+F,Ford,11.4,-0.5
+BYDDY,BYD ADR,74.2,0.2
+TM,Toyota,192.5,-0.1
