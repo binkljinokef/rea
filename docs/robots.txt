@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://binkljinokef.github.io/tesla-stock/sitemap.xml
+Sitemap: https://binkljinokef.github.io/rea/sitemap.xml
