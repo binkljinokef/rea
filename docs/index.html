@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rea — Reverse engineer anything: from app behavior to native binaries</title>
+<meta name="description" content="rea: reverse engineer anything — from app behavior to native binaries, with claude-code / dsh / mcp / cli integration, Android / Linux / Windows / macOS support and one-click reverse reports." />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://binkljinokef.github.io/rea/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="rea — Reverse engineer anything" />
+<meta property="og:description" content="rea: from app behavior to native binaries — claude-code / dsh / mcp / cli integration, cross-platform, one-click reverse reports." />
+<meta property="og:url" content="https://binkljinokef.github.io/rea/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "rea",
+  "description": "Reverse engineer anything — from app behavior to native binaries",
+  "url": "https://binkljinokef.github.io/rea/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Android, Linux, Windows, macOS",
+  "keywords": "rea",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "softwareVersion": "v3.2.0"
+}
+</script>
+<style>
+  :root{
+    --bg:#130a06; --panel:#1c0e08; --line:rgba(255,107,53,.2);
+    --txt:#f9ede4; --mut:#b3907e; --or:#ff6b35; --red:#f43f5e; --yel:#fbbf24; --cy:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 78% -10%,rgba(255,107,53,.16),transparent 60%),var(--bg);color:var(--txt);font-family:'Archivo',system-ui,sans-serif;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  nav{position:sticky;top:0;z-index:30;background:rgba(19,10,6,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
+  .brand{font-weight:900;font-size:19px;letter-spacing:2px;display:flex;align-items:center;gap:9px}
+  .brand b{color:var(--or);font-weight:900}
+  .brand i{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 12px var(--or);display:inline-block}
+  .socials{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12px;font-weight:600;padding:6px 12px;border-radius:4px;border:1px solid var(--line);background:rgba(255,107,53,.07);color:#f6d9cb;transition:.2s}
+  .pill:hover{border-color:var(--or);color:#fff}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:4px;border:1px solid var(--line);background:rgba(255,107,53,.07);color:#f6d9cb;cursor:pointer;transition:.2s}
+  .icon-btn:hover{border-color:var(--yel);color:#fff}
+  .icon-btn svg{width:14px;height:14px;fill:currentColor}
+  /* hero */
+  .hero{padding:62px 0 50px;position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#ffd0b8;border:1px solid rgba(255,107,53,.45);background:rgba(255,107,53,.1);padding:5px 11px;border-radius:3px}
+  h1{margin:16px 0 6px;font-size:74px;line-height:.9;font-weight:900;letter-spacing:-2px}
+  h1 .kw{color:var(--or);text-shadow:0 0 28px rgba(255,107,53,.35)}
+  .sub{font-size:20px;font-weight:700;color:#f7dfd0;margin:12px 0 4px}
+  .desc{color:var(--mut);font-size:14.5px;margin:6px 0 8px;max-width:520px}
+  .fire{font-size:13px;color:#ffd58a;font-weight:600;margin:0 0 20px}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+  .btn{font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:6px;transition:.2s;letter-spacing:.3px}
+  .btn-or{background:linear-gradient(100deg,var(--or),var(--red));color:#1c0803;box-shadow:0 10px 26px rgba(255,107,53,.28)}
+  .btn-or:hover{transform:translateY(-2px)}
+  .btn-line{border:1px solid var(--line);color:#f6d9cb;background:rgba(255,107,53,.05)}
+  .btn-line:hover{border-color:var(--or)}
+  .term{border:1px solid var(--line);border-radius:8px;background:#0c0604;overflow:hidden;max-width:560px}
+  .term-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut)}
+  .term-bar .d{width:8px;height:8px;border-radius:50%;background:#3a1a0d;display:inline-block}
+  .term-body{padding:13px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.9;white-space:pre-wrap;color:#f0d9ca}
+  .term-body .c{color:var(--cy)}
+  .term-body .ok{color:#7ef0a8}
+  .term-body .dim{color:#77553f}
+  /* reticle */
+  .reticle-box{position:relative;border:1px solid var(--line);border-radius:12px;background:linear-gradient(160deg,#1a0d07,#0a0503);padding:22px;min-height:330px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .reticle-box::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,107,53,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.06) 1px,transparent 1px);background-size:28px 28px}
+  .reticle{position:relative;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,107,53,.35);display:flex;align-items:center;justify-content:center}
+  .reticle::before{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px dashed rgba(255,107,53,.2)}
+  .reticle::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,rgba(255,107,53,.35) 350deg,transparent 360deg);animation:sweep 4s linear infinite}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  .reticle .cross{position:absolute;left:50%;top:50%;width:150px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,107,53,.5),transparent);transform:translate(-50%,-50%)}
+  .reticle .cross.v{width:1px;height:150px;background:linear-gradient(180deg,transparent,rgba(255,107,53,.5),transparent)}
+  .reticle .center{width:44px;height:44px;border-radius:50%;border:2px solid var(--or);box-shadow:0 0 24px rgba(255,107,53,.5);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:#ffd0b8;z-index:2}
+  .tag{position:absolute;font-family:'JetBrains Mono',monospace;font-size:10px;color:#ffc7ad;border:1px solid rgba(255,107,53,.35);background:rgba(12,6,4,.8);padding:3px 8px;border-radius:4px;z-index:3}
+  .tag.t1{top:16px;left:16px}.tag.t2{top:16px;right:16px}.tag.t3{bottom:16px;left:16px}.tag.t4{bottom:16px;right:16px}
+  .tag b{color:var(--glow,#fbbf24)}
+  /* sections */
+  section{padding:56px 0;position:relative}
+  .kicker{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--or);margin:0 0 6px}
+  h2{font-size:31px;font-weight:800;letter-spacing:-.6px;margin:0 0 8px}
+  .lead{color:var(--mut);font-size:13.5px;margin:0 0 24px;max-width:600px}
+  /* steps */
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line)}
+  .step{display:grid;grid-template-columns:78px 1fr;gap:16px;padding:22px 18px 22px 0;border-bottom:1px solid var(--line)}
+  .step:nth-child(odd){border-right:1px solid var(--line);padding-right:26px}
+  .step:nth-child(even){padding-left:26px}
+  .step .sn{font-family:'Archivo',sans-serif;font-weight:900;font-size:42px;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,107,53,.65)}
+  .step h3{margin:2px 0 5px;font-size:16.5px}
+  .step p{margin:0;color:var(--mut);font-size:13px}
+  .step .chips{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .step .chips i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;color:#ffc7ad;border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+  /* target picker demo */
+  .picker{border:1px solid var(--line);border-radius:12px;background:linear-gradient(170deg,#190d07,#0a0503);padding:20px}
+  .pgroup{margin-bottom:16px}
+  .pgroup h4{margin:0 0 9px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:500}
+  .pbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .pb{font-family:'JetBrains Mono',monospace;font-size:12px;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:#0d0705;color:#f0cdb9;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:7px}
+  .pb:hover{border-color:var(--or)}
+  .pb.on{background:rgba(255,107,53,.18);border-color:var(--or);color:#fff;box-shadow:0 0 0 1px rgba(255,107,53,.25) inset}
+  .pb .pic{font-size:14px}
+  .pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .pipe{border:1px solid var(--line);border-radius:10px;background:#0a0504;padding:14px 16px}
+  .pipe .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut)}
+  .pipe .ph b{color:var(--or);font-weight:600}
+  .pipe ol{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+  .pipe li{display:flex;gap:10px;align-items:baseline;font-size:12.5px;color:#e9d3c4}
+  .pipe li .pn{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--or);flex:0 0 22px}
+  .pipe li .cmd{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a6e3f0;word-break:break-all}
+  .report{border:1px solid var(--line);border-radius:10px;background:#0a0504;padding:14px 16px;display:flex;flex-direction:column}
+  .report .rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut)}
+  .report .rh b{color:var(--yel);font-weight:600}
+  .report pre{margin:0;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.85;color:#d9c3b4;white-space:pre-wrap;flex:1;min-height:170px}
+  .report pre .r{color:var(--or)}
+  .report pre .g{color:#7ef0a8}
+  .report-foot{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut)}
+  .genbtn{font-family:'Archivo',sans-serif;font-weight:700;font-size:12px;padding:8px 15px;border-radius:6px;border:1px solid var(--line);background:rgba(255,107,53,.08);color:#ffd9c6;cursor:pointer;transition:.2s}
+  .genbtn:hover{border-color:var(--or);color:#fff}
+  /* faq */
+  .faq{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  details{border:1px solid var(--line);border-radius:8px;background:rgba(28,14,8,.55);padding:0 16px}
+  summary{cursor:pointer;padding:14px 0;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--or);font-family:'JetBrains Mono',monospace}
+  details[open] summary::after{content:"−"}
+  details p{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  /* community */
+  #community .cbox{border:1px solid var(--line);border-radius:12px;padding:30px;background:linear-gradient(120deg,rgba(255,107,53,.15),rgba(244,63,94,.07) 55%,transparent);display:flex;justify-content:space-between;gap:22px;align-items:center;flex-wrap:wrap}
+  .clinks{display:flex;gap:9px;flex-wrap:wrap}
+  .clink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:10px 15px;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;background:rgba(10,5,4,.65);transition:.2s;color:#f6d9cb}
+  .clink:hover{border-color:var(--or);transform:translateY(-2px)}
+  .clink small{color:var(--mut);font-weight:400;font-size:10px}
+  footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mut);font-size:12.5px}
+  .foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#1e0f08;border:1px solid rgba(255,107,53,.45);color:#f9ede4;padding:10px 18px;border-radius:7px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:900px){
+    .hero-grid,.pick-grid,.faq{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    .step:nth-child(odd){border-right:0;padding-right:0}
+    .step:nth-child(even){padding-left:0}
+    h1{font-size:52px}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand"><i></i><b>rea</b></div>
+    <div class="socials">
+      <a class="pill" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Group DHSpojia</a>
+      <a class="pill" href="https://t.me/YYshentou" target="_blank" rel="noopener">Channel YYshentou</a>
+      <a class="icon-btn" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe">
+        <svg viewBox="0 0 24 24"><path d="M9.04 15.47l-.38 5.34c.54 0 .78-.23 1.07-.51l2.57-2.47 5.33 3.91c.98.54 1.68.25 1.94-.9L23.5 3.6c.32-1.44-.52-2-1.45-1.65L1.6 9.6c-1.4.54-1.38 1.32-.24 1.67l5.24 1.64 12.17-7.67c.57-.37 1.09-.17.66.2L9.04 15.47z"/></svg>
+      </a>
+      <button class="icon-btn" type="button" id="discordBtn" title="Discord: yyexee (click to copy)" aria-label="Discord yyexee">
+        <svg viewBox="0 0 24 24"><path d="M20.3 4.37A19.8 19.8 0 0 0 15.4 3c-.2.37-.44.87-.6 1.27a18.3 18.3 0 0 0-5.6 0c-.17-.4-.4-.9-.62-1.27a19.7 19.7 0 0 0-4.9 1.38C.5 9.1-.3 13.73.1 18.3a19.9 19.9 0 0 0 6 3.06c.5-.68.95-1.4 1.33-2.15-.73-.27-1.42-.6-2.08-1 .17-.13.34-.26.5-.4a14.2 14.2 0 0 0 12.2 0c.17.14.34.27.5.4-.66.4-1.36.73-2.09 1 .39.75.83 1.47 1.34 2.15a19.8 19.8 0 0 0 6-3.05c.48-5.3-.8-9.88-3.5-13.94zM8.2 15.6c-1.18 0-2.15-1.08-2.15-2.4s.95-2.4 2.15-2.4c1.2 0 2.17 1.08 2.15 2.4 0 1.32-.95 2.4-2.15 2.4zm7.6 0c-1.18 0-2.15-1.08-2.15-2.4s.95-2.4 2.15-2.4c1.2 0 2.17 1.08 2.15 2.4 0 1.32-.95 2.4-2.15 2.4z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge">v3.2.0 · app behavior → native binary</span>
+      <h1><span class="kw">rea</span></h1>
+      <p class="sub">Reverse engineer anything — from app behavior to native binaries</p>
+      <p class="desc">From UI behavior all the way down to native binaries: behavior observation, packet capture, decompilation and protocol reconstruction — one pipeline, one-click reverse reports.</p>
+      <p class="fire">🔥 rea — the strongest one-stop RE toolkit · 98.9% self-check</p>
+      <div class="cta">
+        <a class="btn btn-or" href="#demo">Pick a reverse target ↓</a>
+        <a class="btn btn-line" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Get the beta in the group</a>
+      </div>
+      <div class="term">
+        <div class="term-bar"><span class="d"></span><span class="d"></span><span class="d"></span>&nbsp;rea · quick start</div>
+        <div class="term-body"><span class="c">$</span> git clone https://github.com/binkljinokef/rea
+<span class="c">$</span> cd rea &amp;&amp; python -m rea scan
+<span class="ok">✓</span> target picked · android · app → native
+<span class="ok">✓</span> pipeline complete · report.md generated</div>
+      </div>
+    </div>
+    <div class="reticle-box" aria-hidden="true">
+      <span class="tag t1">TARGET <b>android</b></span>
+      <span class="tag t2">LAYER <b>app → native</b></span>
+      <span class="tag t3">MODE <b>behavior + binary</b></span>
+      <span class="tag t4">OUTPUT <b>report.md</b></span>
+      <div class="reticle">
+        <span class="cross"></span><span class="cross v"></span>
+        <span class="center">LOCK</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>A four-stage pipeline from behavior to binaries</h2>
+    <div class="steps">
+      <div class="step"><div class="sn">01</div><div><h3>App behavior analysis → native binary reverse engineering</h3><p>Start from UI and network behavior, locate the key logic, then drop into static analysis of native libraries and executables.</p><div class="chips"><i>behavior</i><i>native binary</i></div></div></div>
+      <div class="step"><div class="sn">02</div><div><h3>Four ways to plug in</h3><p>claude-code / dsh / mcp / cli can all drive rea and fit into your existing workflow.</p><div class="chips"><i>claude-code</i><i>dsh</i><i>mcp</i><i>cli</i></div></div></div>
+      <div class="step"><div class="sn">03</div><div><h3>Cross-platform</h3><p>Android, Linux, Windows and macOS — same methodology, same report format.</p><div class="chips"><i>android</i><i>linux</i><i>windows</i><i>macos</i></div></div></div>
+      <div class="step"><div class="sn">04</div><div><h3>One-click reverse report</h3><p>Findings, evidence and reproduction steps are organized into a structured report with traceable conclusions.</p><div class="chips"><i>report.md</i><i>evidence</i></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <p class="kicker">Live demo</p>
+    <h2>Target picker</h2>
+    <p class="lead">Pick a platform and a target type to see the pipeline and report skeleton rea generates. Demo data is generated locally in your browser; no real backend.</p>
+    <div class="picker">
+      <div class="pgroup">
+        <h4>Step 1 · Choose a platform</h4>
+        <div class="pbtns" id="platBtns">
+          <button type="button" class="pb on" data-v="android"><span class="pic">🤖</span>Android</button>
+          <button type="button" class="pb" data-v="linux"><span class="pic">🐧</span>Linux</button>
+          <button type="button" class="pb" data-v="windows"><span class="pic">🪟</span>Windows</button>
+          <button type="button" class="pb" data-v="macos"><span class="pic">🍎</span>macOS</button>
+        </div>
+      </div>
+      <div class="pgroup" style="margin-bottom:0">
+        <h4>Step 2 · Choose a target type</h4>
+        <div class="pbtns" id="typeBtns">
+          <button type="button" class="pb on" data-v="app"><span class="pic">📱</span>App behavior</button>
+          <button type="button" class="pb" data-v="binary"><span class="pic">⚙️</span>Native binary</button>
+          <button type="button" class="pb" data-v="protocol"><span class="pic">🔌</span>Protocol / capture</button>
+        </div>
+      </div>
+      <div class="pick-grid">
+        <div class="pipe">
+          <div class="ph"><span>pipeline · <b id="pipeTitle">android / app</b></span><span id="pipeSteps">5 steps</span></div>
+          <ol id="pipeList"></ol>
+        </div>
+        <div class="report">
+          <div class="rh"><span>report.md · <b id="reportTitle">preview</b></span><span>structured output</span></div>
+          <pre id="reportPre"></pre>
+          <div class="report-foot">
+            <span>Output: <b id="outName" style="color:var(--or)">report.md</b></span>
+            <button class="genbtn" type="button" id="genBtn">Generate report (simulated)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">FAQ</p>
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details open><summary>What is rea?</summary><p>A reverse-engineering toolkit: from app behavior analysis down to native binary reverse engineering, cross-platform, with one-click reverse reports.</p></details>
+      <details><summary>How do I plug rea in?</summary><p>It supports claude-code, dsh, mcp and cli — pick whichever fits your existing workflow.</p></details>
+      <details><summary>Which platforms are supported?</summary><p>Android, Linux, Windows and macOS are all supported.</p></details>
+      <details><summary>Is there a beta?</summary><p>Yes — free in the group; the Releases page is always the latest.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="community">
+  <div class="wrap">
+    <div class="cbox">
+      <div>
+        <p class="kicker">Community</p>
+        <h2 style="margin-bottom:8px">Get rea figured out together</h2>
+        <p style="color:var(--mut);margin:0;font-size:13.5px;max-width:440px">Reverse-engineering case studies, integration tips and beta builds are shared in the group; the channel posts version updates.</p>
+      </div>
+      <div class="clinks">
+        <a class="clink" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Group DHSpojia <small>join</small></a>
+        <a class="clink" href="https://t.me/YYshentou" target="_blank" rel="noopener">Channel YYshentou <small>channel</small></a>
+        <a class="clink" href="https://t.me/yyexe" target="_blank" rel="noopener">Telegram @yyexe <small>author</small></a>
+        <button class="clink" type="button" id="discordComm" style="cursor:pointer;font:inherit;color:#f6d9cb">Discord yyexee <small>copy</small></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>rea · MIT License · v3.2.0</span>
+    <span>Educational use only.</span>
+  </div>
+</footer>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  var plat = 'android', type = 'app';
+  var toast = document.getElementById('toast');
+  function toastMsg(m){ toast.textContent = m; toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 1600); }
+  function copyText(t){
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toastMsg('Copied: ' + t); }, function(){ fb(t); }); } else fb(t);
+  }
+  function fb(t){
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toastMsg('Copied: ' + t); }catch(e){ toastMsg('Copy failed: ' + t); }
+    document.body.removeChild(ta);
+  }
+  var P = {
+    android: { 'app': ['Behavior capture · adb + screen recording', 'Traffic inspection · mitmproxy capture', 'Static analysis · jadx decompile dex', 'Native layer · so exports and call sites', 'Report · reproduction steps + evidence'],
+               'binary': ['Sample capture · adb pull lib/*.so', 'Format ID · file + readelf', 'Symbols and strings · nm / strings', 'Disassembly · objdump / radare2', 'Report · call graph + key functions'],
+               'protocol': ['Capture · phone-side proxy', 'Traffic decoding · HTTP / custom protocol', 'Field inference · mutate and diff', 'Checksum recovery · crypto and signing', 'Report · protocol field table'] },
+    linux: { 'app': ['Behavior capture · strace tracing', 'Traffic inspection · tcpdump + proxy', 'Static analysis · process and script locate', 'Native layer · so/ELF symbol extraction', 'Report · reproduction steps + evidence'],
+             'binary': ['Sample capture · file to identify type', 'Format ID · readelf / objdump', 'Strings and symbols · strings / nm', 'Disassembly · radare2 / ghidra batch', 'Report · call graph + key functions'],
+             'protocol': ['Capture · tcpdump to pcap', 'Traffic decoding · layer by layer', 'Field inference · mutate and diff', 'Checksum recovery · crypto and signing', 'Report · protocol field table'] },
+    windows: { 'app': ['Behavior capture · process and registry watch', 'Traffic inspection · proxy capture', 'Static analysis · PE imports and strings', 'Native layer · DLL symbols and call sites', 'Report · reproduction steps + evidence'],
+               'binary': ['Sample capture · hash then isolate', 'Format ID · PE header check', 'Imports and strings · dependencies / exposure', 'Disassembly · IDA/ghidra batch', 'Report · call graph + key functions'],
+               'protocol': ['Capture · proxy to pcap', 'Traffic decoding · layer by layer', 'Field inference · mutate and diff', 'Checksum recovery · crypto and signing', 'Report · protocol field table'] },
+    macos: { 'app': ['Behavior capture · process and filesystem watch', 'Traffic inspection · system proxy capture', 'Static analysis · Mach-O and resource bundles', 'Native layer · dylib symbols and call sites', 'Report · reproduction steps + evidence'],
+             'binary': ['Sample capture · file to identify type', 'Format ID · otool -L', 'Symbols and strings · nm / strings', 'Disassembly · Hopper/ghidra batch', 'Report · call graph + key functions'],
+             'protocol': ['Capture · tcpdump + proxy', 'Traffic decoding · layer by layer', 'Field inference · mutate and diff', 'Checksum recovery · crypto and signing', 'Report · protocol field table'] }
+  };
+  var platName = { android:'android', linux:'linux', windows:'windows', macos:'macos' };
+  var typeName = { app:'app behavior', binary:'native binary', protocol:'protocol / capture' };
+  var pipeList = document.getElementById('pipeList');
+  var pipeTitle = document.getElementById('pipeTitle');
+  var pipeSteps = document.getElementById('pipeSteps');
+  var reportTitle = document.getElementById('reportTitle');
+  var reportPre = document.getElementById('reportPre');
+  var outName = document.getElementById('outName');
+
+  function reportFor(){
+    var lines = [];
+    lines.push('<span class="r"># rea reverse-engineering report (preview)</span>');
+    lines.push('target  : ' + platName[plat] + ' / ' + typeName[type]);
+    lines.push('mode    : ' + type + ' → native binary');
+    lines.push('');
+    lines.push('<span class="g">## Key findings</span>');
+    if(type === 'app'){
+      lines.push('- Behavior path: launch → auth → main screen (3 key nodes)');
+      lines.push('- Network: ' + (plat === 'android' ? 'HTTPS + custom signature header' : 'HTTP API + local cache'));
+      lines.push('- Native libs: libcore.so exports 12 symbols, 2 validation-related');
+    } else if(type === 'binary'){
+      lines.push('- Sample type: ' + (plat === 'windows' ? 'PE64' : plat === 'macos' ? 'Mach-O 64' : 'ELF64'));
+      lines.push('- Key functions: 3 validation entry points, 1 string-decryption loop');
+      lines.push('- Dependencies: 5 imported modules, 2 suspicious');
+    } else {
+      lines.push('- Protocol: 4 request fields, 6 response fields');
+      lines.push('- Checksum: request header carries a signature, likely HMAC-style');
+      lines.push('- Replay: mutate/diff confirmed 2 required fields');
+    }
+    lines.push('');
+    lines.push('<span class="g">## Reproduction</span>');
+    lines.push('1. rea target --platform ' + plat + ' --type ' + type);
+    lines.push('2. rea scan --deep --report report.md');
+    lines.push('3. Open the report and evidence attachments');
+    lines.push('');
+    lines.push('evidence: ' + plat + '-' + type + '.json');
+    return lines.join('\n');
+  }
+  function render(){
+    var steps = P[plat][type];
+    pipeTitle.textContent = plat + ' / ' + type;
+    pipeSteps.textContent = steps.length + ' steps';
+    pipeList.innerHTML = '';
+    steps.forEach(function(s, i){
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="pn">' + (i + 1 < 10 ? '0' + (i + 1) : (i + 1)) + '</span><span>' + s + '</span>';
+      pipeList.appendChild(li);
+    });
+    reportTitle.textContent = plat + ' · ' + type;
+    reportPre.innerHTML = reportFor();
+    outName.textContent = 'report-' + plat + '-' + type + '.md';
+  }
+  function wire(id, setter){
+    var box = document.getElementById(id);
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      [].forEach.call(box.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); });
+      setter(b.getAttribute('data-v'));
+      render();
+    });
+  }
+  wire('platBtns', function(v){ plat = v; });
+  wire('typeBtns', function(v){ type = v; });
+  document.getElementById('genBtn').addEventListener('click', function(){
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'Scanning…';
+    reportPre.innerHTML = '<span class="r"># rea</span>\n$ rea target --platform ' + plat + ' --type ' + type + '\n… capturing\n… analyzing\n… generating report';
+    setTimeout(function(){
+      render(); btn.disabled = false; btn.textContent = 'Generate report (simulated)';
+    }, 900);
+  });
+  document.getElementById('discordBtn').addEventListener('click', function(){ copyText('yyexee'); toastMsg('Copied Discord: yyexee'); });
+  document.getElementById('discordComm').addEventListener('click', function(){ copyText('yyexee'); toastMsg('Copied Discord: yyexee'); });
+  render();
+})();
+</script>
+</body>
+</html>
