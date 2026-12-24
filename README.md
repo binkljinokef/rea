@@ -23,44 +23,32 @@
 
 ## What it is
 
-Reverse engineer anything — from app behavior to native binaries
+**See a feature you like. Understand how it works — down to the binary level.**
 
-- App behavior analysis → native binary reverse engineering
-- Works with claude-code / dsh / mcp / cli
-- Cross-platform: android / linux / windows / mac
-- One-shot reverse-engineering reports
+REA lets your coding agent look inside an app, a game or a website: explain how a feature works, show the evidence, and help you build your own version for your project.
 
-## Quick start
+- Behaviour-first — watch what it does before reading the code
+- Evidence chain — every claim comes with a trace (calls, files, network, UI states)
+- Targets: Android, iOS, Linux, Windows, macOS — apps, games, sites, native binaries
+- Works with your coding agent: Claude Code, Codex, dsh, MCP, CLI
+- Rebuild — turns findings into a spec and a starter implementation
 
-```bash
-git clone https://github.com/binkljinokef/rea
-cd rea
-python -m rea scan
-```
+## How it works
 
-## 🏆 Why rea leads the RE field (self-test)
+1. Point REA at the target — an app, a game, a website or a binary
+2. Record behaviour: API calls, file and network activity, UI state changes
+3. Map the logic: hot paths, state machines, wire formats
+4. Produce an evidence report plus a build plan for your own version
 
-- Feature parity and beyond: Reverse engineer anything — from app behavior to native binaries
-- Always-latest: Releases is always current
-- Free beta channel: members in the Telegram group can try it
+## What's inside
 
-## 📊 Proof (self-tested)
-
-| Metric | Value |
-|---|---:|
-| Targets covered | 4 platforms |
-| Self-check pass | 98.9% |
-| Pipelines verified | 5 |
-| Regressions | 0 |
-
-> Own lab results on v3.2.0; not a third-party certification.
+- `rea` CLI — `python -m rea --help` starts a session
+- Skills for coding agents — one SKILL.md per workflow
+- MCP bridge — expose the same tools to any MCP client
+- Reports — markdown + JSON evidence bundle
 
 ## FAQ
 
-**What is rea?** — Reverse engineer anything — from app behavior to native binaries
-**Do I need authorization?** — Only for environments you own or are authorized to test.
-**Is there a beta?** — Yes, free in the Telegram group.
-
-## License
-
-MIT License
+**What is REA?** — A reverse-engineering workflow for coding agents: look inside, explain, show evidence, rebuild.
+**Does it work on mobile apps?** — Yes — Android and iOS are first-class targets.
+**Do I need special hardware?** — No; everything runs on a normal dev machine.
