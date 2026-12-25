@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://binkljinokef.github.io/strix/"><img src="docs/assets/banner.svg" alt="Strix" width="100%"></a>
+  <a href="https://binkljinokef.github.io/strix/"><img src="https://github.com/binkljinokef/strix/raw/main/docs/assets/banner.svg" alt="Strix" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://binkljinokef.github.io/strix/"><b>⬆ Essential Tutorial Docs</b></a></p>
